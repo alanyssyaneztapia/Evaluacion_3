@@ -1,0 +1,42 @@
+const int leds[4]    = {8, 9, 10, 11};
+const int botones[4] = {2, 3, 4, 5};
+const char* nombres[4] = {"Sala con Comedor", "Habitacion Pequena",
+                          "Habitacion Grande", "Bano"};
+
+bool encendido[4] = {false, false, false, false};
+bool anterior[4]  = {HIGH, HIGH, HIGH, HIGH};
+
+void cambiar(int i) {
+  encendido[i] = !encendido[i];
+  digitalWrite(leds[i], encendido[i] ? HIGH : LOW);
+  Serial.print(nombres[i]);
+  Serial.println(encendido[i] ? ": Encendido" : ": Apagado");
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 4; i++) {
+    pinMode(leds[i], OUTPUT);
+    pinMode(botones[i], INPUT_PULLUP);
+  }
+  Serial.println("Pulsa un boton o envia 1, 2, 3 o 4");
+}
+
+void loop() {
+  // Pulsadores
+  for (int i = 0; i < 4; i++) {
+    bool lectura = digitalRead(botones[i]);
+    if (lectura != anterior[i]) {
+      delay(30);  // evita rebotes
+      lectura = digitalRead(botones[i]);
+      if (lectura == LOW && anterior[i] == HIGH) cambiar(i);
+      anterior[i] = lectura;
+    }
+  }
+
+  // Monitor Serie
+  if (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c >= '1' && c <= '4') cambiar(c - '1');
+  }
+}
